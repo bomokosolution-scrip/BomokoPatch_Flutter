@@ -8,7 +8,7 @@ Application Flutter qui génère des patchs smali (`patch.txt` + `.smali` dans u
 2. Onglet **Actions** > *Build APK* (se lance au push, ou *Run workflow*).
 3. Téléchargez l'artefact **BomokoPatch-apk** : `BomokoPatch.apk`.
 
-Le workflow exécute `flutter create --org com.bomoko --project-name patch` pour produire les dossiers natifs
+Le workflow exécute `flutter create --org com.bomoko --project-name bomoko_patch (puis remis en com.bomoko.patch)` pour produire les dossiers natifs
 (applicationId `com.bomoko.patch`), copie l'icône (`android_overlay/` -> tous les `mipmap-*` + icône adaptative), puis `flutter build apk --release`.
 
 ## Utiliser un patch

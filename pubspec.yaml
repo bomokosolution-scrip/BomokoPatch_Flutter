@@ -1,4 +1,4 @@
-name: patch
+name: bomoko_patch
 description: Bomoko Patch - generateur de patchs smali (login, toast, mise a jour...).
 publish_to: 'none'
 version: 1.0.0+1
