@@ -11,8 +11,12 @@ class PatchResult {
   final String zipName;
   final String patchTxt;
   final String smali;
+  /// Classes internes additionnelles (ex. minuteur, travail réseau), dans l'ordre
+  /// "$1", "$2"… Chaque entrée est {nom de fichier: contenu}.
+  final List<MapEntry<String, String>> extraSmali;
   final Uint8List zip;
-  const PatchResult(this.cls, this.zipName, this.patchTxt, this.smali, this.zip);
+  const PatchResult(this.cls, this.zipName, this.patchTxt, this.smali, this.zip,
+      {this.extraSmali = const []});
 }
 
 class PatchGenerator {
@@ -50,6 +54,15 @@ class PatchGenerator {
       final pw = (v['password'] ?? '').toString();
       if (pw.isEmpty) return 'Le mot de passe ne peut pas être vide.';
     }
+    if (t.fields.any((f) => f.key == 'firebase_url')) {
+      final url = (v['firebase_url'] ?? '').toString().trim();
+      if (!url.startsWith('https://') || !url.contains('.')) {
+        return 'Indiquez l\u2019URL de votre base Firebase (https://…firebaseio.com ou …firebasedatabase.app).';
+      }
+      if (url.endsWith('/')) {
+        return 'L\u2019URL ne doit pas se terminer par un « / ».';
+      }
+    }
     final link = (v['link'] ?? '').toString().trim();
     if (link.isNotEmpty && !link.contains('://')) {
       return 'Le lien doit commencer par https://';
@@ -65,7 +78,7 @@ class PatchGenerator {
     return List.generate(3, (_) => r.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
   }
 
-  static const String _patchTpl = r'''# Bomoko Patch - @ID@
+  static const String _patchHead = r'''# Bomoko Patch - @ID@
 # Genere par Bomoko Patch
 
 [MIN_ENGINE_VER]
@@ -74,13 +87,9 @@ class PatchGenerator {
 @AUTHOR@
 [PACKAGE]
 @PACKAGE@
-[ADD_FILES]
-SOURCE:
-    @CLS@.smali
-TARGET:
-    smali/@CLS@.smali
-[/ADD_FILES]
-[MATCH_REPLACE]
+''';
+
+  static const String _patchTail = r'''[MATCH_REPLACE]
 TARGET:
     [LAUNCHER_ACTIVITIES]
 MATCH:
@@ -96,24 +105,14 @@ REPLACE:
 [/MATCH_REPLACE]
 ''';
 
-  static PatchResult build(
-    Template t,
-    Map<String, dynamic> values,
-    String smaliTpl, {
-    String author = 'Bomoko',
-    String package = '*',
-  }) {
-    final cls = 'B${t.tag}${_suffix()}';
-
-    // Tous les champs du modele doivent etre fournis par le formulaire.
+  static String _fill(String tpl, String cls, Template t, Map<String, dynamic> values) {
     final known = {'CLS', ...t.fields.map((f) => f.key.toUpperCase())};
-    for (final m in RegExp(r'\{\{([A-Z0-9_]+)\}\}').allMatches(smaliTpl)) {
+    for (final m in RegExp(r'\{\{([A-Z0-9_]+)\}\}').allMatches(tpl)) {
       if (!known.contains(m.group(1))) {
         throw StateError('Champ de modèle inconnu : ${m.group(1)}');
       }
     }
-
-    var out = smaliTpl.replaceAll('{{CLS}}', cls);
+    var out = tpl.replaceAll('{{CLS}}', cls);
     for (final f in t.fields) {
       final raw = values[f.key] ?? f.def;
       String rep;
@@ -127,27 +126,62 @@ REPLACE:
         case FieldType.toggle:
           rep = (raw as bool) ? '1' : '0';
           break;
+        case FieldType.choice:
+          rep = raw.toString();
+          break;
         default:
           rep = escape(raw.toString());
       }
       out = out.replaceAll('{{${f.key.toUpperCase()}}}', rep);
     }
+    return out;
+  }
+
+  static PatchResult build(
+    Template t,
+    Map<String, dynamic> values,
+    String smaliTpl, {
+    String author = 'Bomoko',
+    String package = '*',
+    List<String> extraTpls = const [],
+  }) {
+    final cls = 'B${t.tag}${_suffix()}';
+    final out = _fill(smaliTpl, cls, t, values);
+    final extras = <MapEntry<String, String>>[
+      for (var i = 0; i < extraTpls.length; i++)
+        MapEntry('$cls\$${i + 1}.smali', _fill(extraTpls[i], cls, t, values)),
+    ];
 
     final pkg = package.trim().isEmpty ? '*' : package.trim();
     final auth = author.trim().isEmpty ? 'Bomoko' : author.trim();
-    final patch = _patchTpl
-        .replaceAll('@ID@', t.id)
-        .replaceAll('@AUTHOR@', auth.replaceAll('\n', ' '))
-        .replaceAll('@PACKAGE@', pkg.replaceAll('\n', ' '))
-        .replaceAll('@CLS@', cls);
+    final fileNames = ['$cls.smali', ...extras.map((e) => e.key)];
+    final addFiles = StringBuffer('[ADD_FILES]\nSOURCE:\n');
+    for (final f in fileNames) {
+      addFiles.writeln('    $f');
+    }
+    addFiles.writeln('TARGET:');
+    for (final f in fileNames) {
+      addFiles.writeln('    smali/$f');
+    }
+    addFiles.writeln('[/ADD_FILES]');
+    final patch = _patchHead
+            .replaceAll('@ID@', t.id)
+            .replaceAll('@AUTHOR@', auth.replaceAll('\n', ' '))
+            .replaceAll('@PACKAGE@', pkg.replaceAll('\n', ' ')) +
+        addFiles.toString() +
+        _patchTail.replaceAll('@CLS@', cls);
 
     final pBytes = utf8.encode(patch);
     final sBytes = utf8.encode(out);
     final archive = Archive()
       ..addFile(ArchiveFile('patch.txt', pBytes.length, pBytes))
       ..addFile(ArchiveFile('$cls.smali', sBytes.length, sBytes));
+    for (final e in extras) {
+      final eBytes = utf8.encode(e.value);
+      archive.addFile(ArchiveFile(e.key, eBytes.length, eBytes));
+    }
     final zipped = ZipEncoder().encode(archive);
     final zipName = 'Bomoko_${t.tag}_${cls.substring(cls.length - 6)}.zip';
-    return PatchResult(cls, zipName, patch, out, Uint8List.fromList(zipped!));
+    return PatchResult(cls, zipName, patch, out, Uint8List.fromList(zipped!), extraSmali: extras);
   }
 }

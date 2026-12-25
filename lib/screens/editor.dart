@@ -58,8 +58,11 @@ class _EditorScreenState extends State<EditorScreen> {
     }
     try {
       final tpl = await rootBundle.loadString('assets/templates/${widget.t.asset}');
+      final extraTpls = [
+        for (final a in widget.t.extraAssets) await rootBundle.loadString('assets/templates/$a'),
+      ];
       return PatchGenerator.build(widget.t, values, tpl,
-          author: authorCtrl.text, package: pkgCtrl.text);
+          author: authorCtrl.text, package: pkgCtrl.text, extraTpls: extraTpls);
     } catch (e) {
       _toast('Erreur de génération : $e');
       return null;
@@ -117,6 +120,43 @@ class _EditorScreenState extends State<EditorScreen> {
               activeColor: col(Pal.cyan),
               onChanged: (b) => setState(() => values[f.key] = b),
             ),
+          ),
+        );
+      case FieldType.choice:
+        return Padding(
+          padding: const EdgeInsets.only(bottom: 14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(f.label, style: TextStyle(color: col(Pal.sub), fontSize: 13)),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [
+                  for (final c in f.choices)
+                    PressableScale(
+                      onTap: () => setState(() => values[f.key] = c.value),
+                      child: AnimatedContainer(
+                        duration: const Duration(milliseconds: 180),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                        decoration: BoxDecoration(
+                          color: values[f.key] == c.value ? col(Pal.violet, 0.25) : col(Pal.card2),
+                          borderRadius: BorderRadius.circular(30),
+                          border: Border.all(
+                              color: values[f.key] == c.value ? col(Pal.violet) : col(Pal.stroke),
+                              width: values[f.key] == c.value ? 1.6 : 1),
+                        ),
+                        child: Text(c.key,
+                            style: TextStyle(
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                color: values[f.key] == c.value ? Colors.white : col(Pal.sub))),
+                      ),
+                    ),
+                ],
+              ),
+            ],
           ),
         );
       case FieldType.number:

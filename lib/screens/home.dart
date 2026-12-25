@@ -4,6 +4,7 @@ import 'package:lottie/lottie.dart';
 import '../models.dart';
 import '../theme.dart';
 import '../widgets.dart';
+import 'admin.dart';
 import 'editor.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -45,9 +46,43 @@ class HomeScreen extends StatelessWidget {
                     index: i,
                     child: _TemplateCard(t: kTemplates[i], onTap: () => _open(context, kTemplates[i])),
                   ),
-                const SizedBox(height: 18),
                 _Appear(
                   index: kTemplates.length,
+                  child: Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: PressableScale(
+                      onTap: () => Navigator.of(context)
+                          .push(MaterialPageRoute<void>(builder: (_) => const AdminScreen())),
+                      child: Container(
+                        padding: const EdgeInsets.all(16),
+                        decoration: BoxDecoration(
+                          color: col(Pal.card2, 0.7),
+                          borderRadius: BorderRadius.circular(22),
+                          border: Border.all(color: col(Pal.stroke)),
+                        ),
+                        child: Row(children: [
+                          Icon(Icons.admin_panel_settings_outlined, color: col(Pal.cyan)),
+                          const SizedBox(width: 14),
+                          Expanded(
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text('Panel admin',
+                                    style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w700)),
+                                Text('Licences, messages, mises à jour, GitHub',
+                                    style: TextStyle(fontSize: 12.5, color: col(Pal.sub))),
+                              ],
+                            ),
+                          ),
+                          Icon(Icons.arrow_forward_ios_rounded, size: 15, color: col(Pal.muted)),
+                        ]),
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
+                _Appear(
+                  index: kTemplates.length + 1,
                   child: Center(
                     child: Text('Fichiers .zip prêts pour APK Editor',
                         style: TextStyle(color: col(Pal.muted), fontSize: 12.5)),

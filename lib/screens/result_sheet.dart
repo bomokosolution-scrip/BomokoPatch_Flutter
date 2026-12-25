@@ -163,6 +163,12 @@ class CodeSheet extends StatelessWidget {
               Text('${result.cls}.smali', style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
               const SizedBox(height: 10),
               _code(result.smali),
+              for (final e in result.extraSmali) ...[
+                const SizedBox(height: 22),
+                Text(e.key, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w800)),
+                const SizedBox(height: 10),
+                _code(e.value),
+              ],
             ],
           ),
         );

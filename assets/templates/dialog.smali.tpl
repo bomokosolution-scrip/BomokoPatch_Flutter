@@ -8,25 +8,25 @@
 
 
 # static fields
-.field private static final FORCE:I = {{FORCE}}
+.field public static final FORCE:I = {{FORCE}}
 
-.field private static final LINK:Ljava/lang/String; = "{{LINK}}"
+.field public static final LINK:Ljava/lang/String; = "{{LINK}}"
 
-.field private static shown:Z
+.field public static shown:Z
 
 
 # instance fields
-.field private ctx:Landroid/content/Context;
+.field public ctx:Landroid/content/Context;
 
-.field private density:F
+.field public density:F
 
-.field private dialog:Landroid/app/Dialog;
+.field public dialog:Landroid/app/Dialog;
 
-.field private later:Landroid/view/View;
+.field public later:Landroid/view/View;
 
 
 # direct methods
-.method private constructor <init>(Landroid/content/Context;)V
+.method public constructor <init>(Landroid/content/Context;)V
     .locals 2
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -86,7 +86,7 @@
 .end method
 
 # dp -> pixels
-.method private dp(F)I
+.method public dp(F)I
     .locals 1
 
     iget v0, p0, Lbomoko/gen/{{CLS}};->density:F
@@ -99,7 +99,7 @@
 .end method
 
 # Largeur de la carte : 320dp max, sans depasser l'ecran
-.method private cardWidth()I
+.method public cardWidth()I
     .locals 3
 
     const/high16 v0, 0x43a00000    # 320.0f
@@ -136,7 +136,7 @@
 .end method
 
 # Forme arrondie (couleur, rayon en dp, couleur du contour ou 0)
-.method private shape(III)Landroid/graphics/drawable/GradientDrawable;
+.method public shape(III)Landroid/graphics/drawable/GradientDrawable;
     .locals 3
 
     new-instance v0, Landroid/graphics/drawable/GradientDrawable;
@@ -168,7 +168,7 @@
 .end method
 
 # Degrade violet -> cyan (rayon en dp)
-.method private gradient(I)Landroid/graphics/drawable/GradientDrawable;
+.method public gradient(I)Landroid/graphics/drawable/GradientDrawable;
     .locals 5
 
     sget-object v0, Landroid/graphics/drawable/GradientDrawable$Orientation;->TL_BR:Landroid/graphics/drawable/GradientDrawable$Orientation;
@@ -201,7 +201,7 @@
 .end method
 
 # Texte centre (texte, taille sp, couleur, gras)
-.method private text(Ljava/lang/String;FIZ)Landroid/widget/TextView;
+.method public text(Ljava/lang/String;FIZ)Landroid/widget/TextView;
     .locals 2
 
     new-instance v0, Landroid/widget/TextView;
@@ -233,7 +233,7 @@
 .end method
 
 # Parametres de mise en page (largeur px, hauteur px, marge haute dp)
-.method private lp(IIF)Landroid/widget/LinearLayout$LayoutParams;
+.method public lp(IIF)Landroid/widget/LinearLayout$LayoutParams;
     .locals 2
 
     new-instance v0, Landroid/widget/LinearLayout$LayoutParams;

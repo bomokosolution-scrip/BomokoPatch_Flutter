@@ -7,19 +7,19 @@
 
 
 # instance fields
-.field private ctx:Landroid/content/Context;
+.field public ctx:Landroid/content/Context;
 
-.field private density:F
+.field public density:F
 
-.field private dialog:Landroid/app/Dialog;
+.field public dialog:Landroid/app/Dialog;
 
-.field private handler:Landroid/os/Handler;
+.field public handler:Landroid/os/Handler;
 
-.field private phase:I
+.field public phase:I
 
 
 # direct methods
-.method private constructor <init>(Landroid/content/Context;)V
+.method public constructor <init>(Landroid/content/Context;)V
     .locals 2
 
     invoke-direct {p0}, Ljava/lang/Object;-><init>()V
@@ -75,7 +75,7 @@
 .end method
 
 # dp -> pixels
-.method private dp(F)I
+.method public dp(F)I
     .locals 1
 
     iget v0, p0, Lbomoko/gen/{{CLS}};->density:F
@@ -88,10 +88,10 @@
 .end method
 
 # Degrade violet -> cyan (rayon en dp)
-.method private gradient(I)Landroid/graphics/drawable/GradientDrawable;
+.method public gradient(I)Landroid/graphics/drawable/GradientDrawable;
     .locals 5
 
-    sget-object v0, Landroid/graphics/drawable/GradientDrawable$Orientation;->LEFT_RIGHT:Landroid/graphics/drawable/GradientDrawable$Orientation;
+    sget-object v0, Landroid/graphics/drawable/GradientDrawable$Orientation;->{{DIRECTION}}:Landroid/graphics/drawable/GradientDrawable$Orientation;
 
     const/4 v1, 0x2
 
@@ -121,7 +121,7 @@
 .end method
 
 # Texte centre (texte, taille sp, couleur, gras)
-.method private text(Ljava/lang/String;FIZ)Landroid/widget/TextView;
+.method public text(Ljava/lang/String;FIZ)Landroid/widget/TextView;
     .locals 2
 
     new-instance v0, Landroid/widget/TextView;
@@ -204,7 +204,7 @@
 
     invoke-virtual {v3, v4}, Landroid/view/Window;->addFlags(I)V
 
-    const/16 v4, 0x51
+    const/16 v4, {{POSITION}}
 
     invoke-virtual {v3, v4}, Landroid/view/Window;->setGravity(I)V
 

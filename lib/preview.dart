@@ -9,7 +9,7 @@ class PatchPreview extends StatelessWidget {
   final Map<String, dynamic> v;
   const PatchPreview({super.key, required this.t, required this.v});
 
-  String _s(String k) => (v[k] ?? '').toString();
+  String _s(String k, [String fallback = '']) => (v[k] ?? fallback).toString();
   int _c(String k) => (v[k] is int) ? v[k] as int : 0;
 
   static const Duration _d = Duration(milliseconds: 260);
@@ -131,24 +131,54 @@ class PatchPreview extends StatelessWidget {
     );
   }
 
+  Alignment _posAlign() {
+    switch (_s('position')) {
+      case '0x11':
+        return Alignment.center;
+      case '0x31':
+        return Alignment.topCenter;
+      default:
+        return Alignment.bottomCenter;
+    }
+  }
+
+  List<Alignment> _dirAlign() {
+    switch (_s('direction')) {
+      case 'BOTTOM_TOP':
+        return [Alignment.bottomCenter, Alignment.topCenter];
+      case 'LEFT_RIGHT':
+        return [Alignment.centerLeft, Alignment.centerRight];
+      case 'RIGHT_LEFT':
+        return [Alignment.centerRight, Alignment.centerLeft];
+      default:
+        return [Alignment.topCenter, Alignment.bottomCenter];
+    }
+  }
+
   Widget _toast() {
+    final pos = _posAlign();
+    final dir = _dirAlign();
     return _frame(
       height: 230,
       child: Stack(children: [
         _fakeApp(),
         Align(
-          alignment: Alignment.bottomCenter,
+          alignment: pos,
           child: Padding(
-            padding: const EdgeInsets.only(bottom: 26, left: 16, right: 16),
+            padding: EdgeInsets.only(
+                bottom: pos == Alignment.bottomCenter ? 26 : 0,
+                top: pos == Alignment.topCenter ? 20 : 0,
+                left: 16,
+                right: 16),
             child: AnimatedContainer(
               duration: _d,
               padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 14),
               decoration: BoxDecoration(
-                gradient: LinearGradient(colors: [col(_c('c_acc1')), col(_c('c_acc2'))]),
+                gradient: LinearGradient(begin: dir[0], end: dir[1], colors: [col(_c('c_acc1')), col(_c('c_acc2'))]),
                 borderRadius: BorderRadius.circular(24),
                 boxShadow: [BoxShadow(color: Colors.black.withAlpha(90), blurRadius: 14, offset: const Offset(0, 6))],
               ),
-              child: Text(_s('message'),
+              child: Text(_s('message', 'Message envoyé depuis le panel admin'),
                   textAlign: TextAlign.center,
                   style: TextStyle(color: col(_c('c_text')), fontWeight: FontWeight.w700, fontSize: 14)),
             ),
@@ -178,14 +208,27 @@ class PatchPreview extends StatelessWidget {
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               _logo(_s('icon'), size: 54),
               const SizedBox(height: 14),
-              Text(_s('title'),
+              Text(_s('title', 'Titre envoyé par le panel admin'),
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w800, color: Colors.white)),
               const SizedBox(height: 8),
-              Text(_s('message'),
+              Text(_s('message', 'Le message et le lien sont publiés depuis le panel admin.'),
                   textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, color: col(Pal.sub), height: 1.35)),
+              if (v.containsKey('seconds')) ...[
+                const SizedBox(height: 10),
+                Text('${_c('seconds') ~/ 60}m ${_c('seconds') % 60}s',
+                    style: TextStyle(fontSize: 20, fontWeight: FontWeight.w800, color: col(_c('c_acc1')))),
+              ],
               const SizedBox(height: 18),
-              _gradBtn(_s('button'), h: 46),
+              if (v.containsKey('checkbox')) ...[
+                Row(mainAxisSize: MainAxisSize.min, children: [
+                  Icon(Icons.check_box_outlined, size: 18, color: col(Pal.sub)),
+                  const SizedBox(width: 8),
+                  Flexible(child: Text(_s('checkbox'), style: TextStyle(fontSize: 12.5, color: col(Pal.sub)))),
+                ]),
+                const SizedBox(height: 14),
+              ],
+              _gradBtn(_s('button', 'Mettre à jour'), h: 46),
               if (later.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 Text(later, style: TextStyle(color: col(Pal.sub), fontSize: 13.5)),
