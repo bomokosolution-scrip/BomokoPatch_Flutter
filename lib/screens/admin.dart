@@ -528,7 +528,7 @@ class _AdminScreenState extends State<AdminScreen> {
             _toast('Renseignez le jeton et le dépôt dans les réglages.');
             return;
           }
-          return _run(
+          _run(
               () => GithubApi(token: ghTokenCtrl.text.trim(), repo: ghRepoCtrl.text.trim())
                   .setVariable('CONFIG_URL', c.text.trim()),
               okMsg: 'Variable mise à jour');
